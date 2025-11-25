@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía para el Informe de Inyección SQL</title>
+    <style>
+        @media print {
+            body {
+                margin: 0;
+                padding: 20px;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+        }
+        body {
+            font-family: 'Times New Roman', serif;
+            font-size: 12pt;
+            line-height: 2;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            color: #333;
+        }
+        h1 {
+            font-size: 18pt;
+            font-weight: bold;
+            margin-top: 20pt;
+            margin-bottom: 12pt;
+            text-align: center;
+        }
+        h2 {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-top: 16pt;
+            margin-bottom: 10pt;
+        }
+        h3 {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-top: 12pt;
+            margin-bottom: 8pt;
+        }
+        h4 {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-top: 10pt;
+            margin-bottom: 6pt;
+        }
+        p {
+            margin-bottom: 12pt;
+            text-align: justify;
+        }
+        ul, ol {
+            margin-bottom: 12pt;
+            padding-left: 30pt;
+        }
+        li {
+            margin-bottom: 6pt;
+        }
+        code {
+            font-family: 'Courier New', monospace;
+            font-size: 10pt;
+            background-color: #f5f5f5;
+            padding: 2pt 4pt;
+            border-radius: 3pt;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 10pt;
+            border-left: 3pt solid #333;
+            margin: 12pt 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 10pt;
+            line-height: 1.5;
+        }
+        hr {
+            border: none;
+            border-top: 1pt solid #ccc;
+            margin: 20pt 0;
+        }
+        strong {
+            font-weight: bold;
+        }
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+        .checklist li:before {
+            content: "☐ ";
+            margin-right: 8pt;
+        }
+        .note {
+            background-color: #fff3cd;
+            border-left: 3pt solid #ffc107;
+            padding: 8pt;
+            margin: 12pt 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Guía para el Informe de Inyección SQL</h1>
+    <div class="note">
+        <p><strong>Nota:</strong> Esta guía complementa el <a href="../README.md">README.md</a> del proyecto. Para información sobre instalación y uso básico, consulta el README principal.</p>
+    </div>
+
+    <h2>Estructura del Informe (2 puntos)</h2>
+
+    <h3>1. Introducción</h3>
+    <ul>
+        <li>Contexto sobre seguridad web</li>
+        <li>Importancia de la inyección SQL</li>
+        <li>Objetivos del informe</li>
+    </ul>
+
+    <h3>2. Marco Teórico</h3>
+    <ul>
+        <li>¿Qué es la inyección SQL?</li>
+        <li>Tipos de inyección SQL</li>
+        <li>Impacto en las organizaciones</li>
+        <li>Referencias bibliográficas (APA)</li>
+    </ul>
+
+    <h3>3. Metodología</h3>
+    <ul>
+        <li>Descripción del entorno de prueba
+            <ul>
+                <li>Servidor local: Laragon/XAMPP</li>
+                <li>Base de datos: MySQL</li>
+                <li>Lenguaje: PHP</li>
+                <li>Estructura del proyecto:
+                    <ul>
+                        <li><code>vulnerable/</code> - Versión con vulnerabilidad SQL</li>
+                        <li><code>no_vulnerable/</code> - Versión protegida con prepared statements</li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        <li>Configuración inicial
+            <ul>
+                <li><strong>Importante:</strong> Ejecutar el script <code>sql/crear_base_datos.sql</code> en phpMyAdmin o MySQL para crear la base de datos y usuarios de prueba</li>
+                <li>El script crea la base de datos <code>seguridadaccesos</code>, la tabla <code>accesos</code> e inserta usuarios de prueba:
+                    <ul>
+                        <li><code>admin</code> / <code>admin123</code></li>
+                        <li><code>usuario</code> / <code>password123</code></li>
+                        <li><code>test</code> / <code>test123</code></li>
+                        <li><code>demo</code> / <code>demo123</code></li>
+                    </ul>
+                </li>
+                <li><strong>Sin estos usuarios, algunas pruebas (como <code>admin'#</code>) no funcionarán</strong></li>
+            </ul>
+        </li>
+        <li>Herramientas utilizadas
+            <ul>
+                <li>Navegador web (Chrome/Firefox)</li>
+                <li>Editor de código (para revisar código fuente)</li>
+                <li>phpMyAdmin (para verificar la base de datos y ejecutar el script SQL)</li>
+            </ul>
+        </li>
+        <li>Fases de prueba (identificación y explotación)
+            <ul>
+                <li>Acceso a versión vulnerable: <code>http://localhost/injection/vulnerable/index.php</code></li>
+                <li>Acceso a versión protegida: <code>http://localhost/injection/no_vulnerable/index.php</code></li>
+            </ul>
+        </li>
+    </ul>
+
+    <h3>4. Resultados - Fase de Identificación</h3>
+    <p><strong>Evidencias a incluir:</strong></p>
+    <ul>
+        <li>Capturas de pantalla del código vulnerable (<code>vulnerable/validar.php</code>)</li>
+        <li>Explicación de la vulnerabilidad encontrada</li>
+        <li>Línea de código específica donde está el problema</li>
+        <li>Acceso a la versión vulnerable: <code>http://localhost/injection/vulnerable/index.php</code></li>
+        <li><strong>NUEVO:</strong> Acceso directo a información de vulnerabilidad: <code>http://localhost/injection/vulnerable/validar.php</code> (sin POST)</li>
+    </ul>
+
+    <p><strong>Ejemplo de vulnerabilidad identificada:</strong></p>
+    <pre>// Línea 87 de vulnerable/validar.php
+$sql = "SELECT * FROM accesos WHERE usuario = '$usuario' AND clave = '$clave'";</pre>
+    <p><strong>Problema:</strong> Concatenación directa de variables sin sanitización. Las variables <code>$usuario</code> y <code>$clave</code> se insertan directamente en la consulta SQL sin validación ni escape, permitiendo la inyección de código SQL malicioso.</p>
+    <p><strong>Ubicación exacta:</strong> <code>vulnerable/validar.php</code>, línea 87</p>
+
+    <p><strong>Funcionalidad educativa:</strong></p>
+    <p>El sistema detecta automáticamente el tipo de inyección SQL utilizada y muestra información detallada:</p>
+    <ul>
+        <li>Tipo de vulnerabilidad explotada</li>
+        <li>Detalles técnicos de cómo funciona</li>
+        <li>Payload exacto utilizado</li>
+        <li>Consulta SQL resultante</li>
+    </ul>
+
+    <h3>5. Resultados - Fase de Explotación</h3>
+    <p><strong>Pruebas a realizar y documentar:</strong></p>
+
+    <h4>Prueba 1: Bypass de autenticación con comentario #</h4>
+    <p><strong>Payload:</strong> <code>admin' OR '1'='1'#</code></p>
+    <ul>
+        <li>Usuario: <code>admin' OR '1'='1'#</code></li>
+        <li>Contraseña: <code>cualquiercosa</code></li>
+        <li><strong>Resultado esperado:</strong> Acceso permitido sin credenciales válidas</li>
+        <li><strong>Tipo detectado:</strong> "SQL Injection - Bypass de autenticación (OR-based con comentario)"</li>
+        <li><strong>Explicación:</strong> El <code>#</code> comenta el resto de la consulta, ignorando la validación de la contraseña. La condición <code>'1'='1'</code> siempre es verdadera.</li>
+        <li><strong>Captura:</strong> Mostrar el mensaje de éxito con SweetAlert2 que incluye tipo de vulnerabilidad, detalles técnicos, payload y consulta SQL resultante</li>
+    </ul>
+
+    <h4>Prueba 2: Bypass simple con OR</h4>
+    <p><strong>Payload:</strong> <code>' OR 1=1#</code></p>
+    <ul>
+        <li>Usuario: <code>' OR 1=1#</code></li>
+        <li>Contraseña: <code>cualquiercosa</code></li>
+        <li><strong>Resultado:</strong> Bypass completo - la condición <code>1=1</code> siempre es verdadera</li>
+        <li><strong>Tipo detectado:</strong> "SQL Injection - Bypass de autenticación (OR-based)"</li>
+        <li><strong>Explicación:</strong> Cierra la comilla del usuario, agrega condición siempre verdadera y comenta el resto</li>
+    </ul>
+
+    <h4>Prueba 3: Bypass con comentario -- (requiere espacio)</h4>
+    <p><strong>Payload:</strong> <code>admin' OR '1'='1' -- </code> (nota: espacio después de --)</p>
+    <ul>
+        <li>Usuario: <code>admin' OR '1'='1' -- </code></li>
+        <li>Contraseña: <code>cualquiercosa</code></li>
+        <li><strong>Resultado:</strong> Bypass completo</li>
+        <li><strong>Tipo detectado:</strong> "SQL Injection - Bypass de autenticación (OR-based con comentario)"</li>
+        <li><strong>Nota:</strong> En MySQL, el comentario <code>--</code> requiere un espacio después para funcionar</li>
+    </ul>
+
+    <h4>Prueba 4: Union-based injection</h4>
+    <p><strong>Payload:</strong> <code>' UNION SELECT NULL, NULL, NULL#</code></p>
+    <ul>
+        <li>Usuario: <code>' UNION SELECT NULL, NULL, NULL#</code></li>
+        <li>Contraseña: <code>cualquiercosa</code></li>
+        <li><strong>Tipo detectado:</strong> "SQL Injection - Union-based injection"</li>
+        <li><strong>Explicación:</strong> Se intenta usar UNION SELECT para extraer información adicional o combinar resultados de múltiples consultas</li>
+    </ul>
+
+    <h4>Prueba 5: Solo comentario SQL</h4>
+    <p><strong>Payload:</strong> <code>admin'#</code></p>
+    <ul>
+        <li>Usuario: <code>admin'#</code></li>
+        <li>Contraseña: <code>cualquiercosa</code></li>
+        <li><strong>Tipo detectado:</strong> "SQL Injection - Comentario SQL"</li>
+        <li><strong>Explicación:</strong> El comentario <code>#</code> ignora toda la validación de contraseña. El sistema detecta el comentario y ejecuta solo la parte del usuario: <code>SELECT * FROM accesos WHERE usuario = 'admin'</code></li>
+        <li><strong>Nota importante:</strong> Para que este payload funcione, debe existir un usuario llamado "admin" en la tabla <code>accesos</code>. Si el usuario no existe, el acceso será denegado aunque la inyección SQL funcione técnicamente.</li>
+    </ul>
+
+    <p><strong>Evidencias requeridas:</strong></p>
+    <ul>
+        <li>Capturas de pantalla de cada prueba</li>
+        <li>URL con los parámetros inyectados</li>
+        <li>Respuesta del sistema con detección automática del tipo de vulnerabilidad</li>
+        <li>Explicación técnica de cada payload</li>
+        <li><strong>Captura del mensaje SweetAlert2</strong> que muestra:
+            <ul>
+                <li>Tipo de vulnerabilidad detectada automáticamente</li>
+                <li>Detalles técnicos</li>
+                <li>Payload exacto utilizado</li>
+                <li>Consulta SQL resultante</li>
+            </ul>
+        </li>
+    </ul>
+
+    <p><strong>Tipos de vulnerabilidades detectadas automáticamente:</strong></p>
+    <ol>
+        <li><strong>SQL Injection - Bypass de autenticación (OR-based con comentario)</strong>: Cuando se combina OR + condición verdadera + comentario
+            <ul>
+                <li>Ejemplo: <code>admin' OR '1'='1'#</code></li>
+                <li>Siempre funciona, no requiere que el usuario exista</li>
+            </ul>
+        </li>
+        <li><strong>SQL Injection - Bypass de autenticación (OR-based)</strong>: Cuando se usa OR + condición verdadera
+            <ul>
+                <li>Ejemplo: <code>' OR 1=1#</code></li>
+                <li>Siempre funciona</li>
+            </ul>
+        </li>
+        <li><strong>SQL Injection - Union-based injection</strong>: Cuando se detecta UNION SELECT
+            <ul>
+                <li>Ejemplo: <code>' UNION SELECT NULL, NULL, NULL#</code></li>
+            </ul>
+        </li>
+        <li><strong>SQL Injection - Comentario SQL</strong>: Cuando se usa solo comentario (# o --)
+            <ul>
+                <li>Ejemplo: <code>admin'#</code></li>
+                <li><strong>Importante:</strong> Requiere que el usuario especificado exista en la base de datos</li>
+                <li>El sistema detecta el comentario y ejecuta solo la parte del usuario</li>
+            </ul>
+        </li>
+        <li><strong>SQL Injection - Manipulación de consulta</strong>: Otros intentos de manipulación</li>
+    </ol>
+
+    <h3>6. Estrategias de Mitigación (1.5 puntos)</h3>
+
+    <h4>Estrategia 1: Prepared Statements</h4>
+    <p><strong>Implementación:</strong></p>
+    <ul>
+        <li>Mostrar código antes (vulnerable) vs después (protegido)</li>
+        <li>Explicar cómo funcionan los prepared statements</li>
+        <li>Código de <code>no_vulnerable/validar.php</code> (versión protegida)</li>
+        <li>Acceso a la versión protegida: <code>http://localhost/injection/no_vulnerable/index.php</code></li>
+    </ul>
+
+    <p><strong>Código vulnerable (vulnerable/validar.php, línea 87):</strong></p>
+    <pre>$sql = "SELECT * FROM accesos WHERE usuario = '$usuario' AND clave = '$clave'";
+$result = $conexion->query($sql);</pre>
+    <p><strong>Nota:</strong> El código incluye detección automática de tipos de inyección SQL (líneas 50-82) que identifica el tipo de vulnerabilidad explotada y muestra información educativa.</p>
+
+    <p><strong>Código protegido (no_vulnerable/validar.php):</strong></p>
+    <pre>$sql = "SELECT * FROM accesos WHERE usuario = ? AND clave = ?";
+$stmt = $conexion->prepare($sql);
+$stmt->bind_param("ss", $usuario, $clave);
+$stmt->execute();
+$result = $stmt->get_result();</pre>
+
+    <h4>Estrategia 2: Validación de Entrada</h4>
+    <ul>
+        <li>Sanitización de datos</li>
+        <li>Validación de tipos</li>
+        <li>Whitelist de caracteres permitidos</li>
+    </ul>
+
+    <h4>Estrategia 3: Principio de Menor Privilegio</h4>
+    <ul>
+        <li>Usuario de BD con permisos mínimos</li>
+        <li>No usar usuario root en producción</li>
+    </ul>
+
+    <h4>Estrategia 4: WAF (Web Application Firewall)</h4>
+    <ul>
+        <li>Herramientas de detección</li>
+        <li>Logs y monitoreo</li>
+    </ul>
+
+    <p><strong>Evidencias:</strong></p>
+    <ul>
+        <li>Comparación código vulnerable vs protegido</li>
+        <li>Capturas mostrando que las pruebas de explotación fallan en la versión protegida</li>
+        <li>Tabla comparativa de medidas</li>
+    </ul>
+
+    <h3>7. Reflexión Legal (Devolución creativa)</h3>
+    <ul>
+        <li>Implicaciones legales para el atacante</li>
+        <li>Responsabilidades de las empresas</li>
+        <li>Normativas aplicables (Ley 1581 de 2012, GDPR, etc.)</li>
+        <li>Casos reales</li>
+    </ul>
+
+    <h3>8. Conclusiones</h3>
+    <ul>
+        <li>Resumen de hallazgos</li>
+        <li>Importancia de las medidas de seguridad</li>
+        <li>Recomendaciones</li>
+    </ul>
+
+    <h3>9. Referencias Bibliográficas (APA)</h3>
+    <ul>
+        <li>Pardo, J. R. (2019). La ciberseguridad como deber deontológico del abogado: el secreto profesional y la protección de datos. https://elibro-net.ezproxy.uniminuto.edu/es/ereader/uniminuto/118428</li>
+        <li>Jimeno, J. (2019). Derecho de daños tecnológicos, ciberseguridad e insurtech. https://elibro-net.ezproxy.uniminuto.edu/es/ereader/uniminuto/118410</li>
+        <li>Khawaja, G. (2018). Practical web penetration testing: Secure web applications using burp suite, nmap, metasploit, and more. Packt Publishing. https://ebookcentral.proquest.com/lib/bibliouniminuto-ebooks/reader.action?docID=5436572</li>
+        <li>Recursos complementarios:
+            <ul>
+                <li>Calder, A. (2017). ISO27001/ISO27002: una Guía de Bolsillo. IT Governance Ltd. https://ebookcentral.proquest.com/lib/bibliouniminuto-ebooks/reader.action?docID=5255172</li>
+            </ul>
+        </li>
+    </ul>
+
+    <hr>
+
+    <h2>Payloads para Pruebas</h2>
+
+    <h3>Payloads Básicos (Recomendados):</h3>
+    <ol>
+        <li><code>admin' OR '1'='1'#</code> - <strong>Más confiable, usa # como comentario - siempre funciona</strong></li>
+        <li><code>' OR 1=1#</code> - <strong>Bypass simple y efectivo - siempre funciona</strong></li>
+        <li><code>admin' OR '1'='1' -- </code> - <strong>Requiere espacio después de --</strong></li>
+        <li><code>' OR '1'='1'#</code> - <strong>Alternativa con comillas - siempre funciona</strong></li>
+        <li><code>admin'#</code> - <strong>Comenta toda la validación de contraseña - requiere que el usuario "admin" exista en la BD</strong></li>
+    </ol>
+
+    <h3>Payloads Avanzados:</h3>
+    <ol>
+        <li><code>admin' OR '1'='1' LIMIT 1#</code> - <strong>Con límite de resultados</strong></li>
+        <li><code>' OR 'x'='x#</code> - <strong>Comparación de strings</strong></li>
+        <li><code>admin'/**/OR/**/1=1#</code> - <strong>Con comentarios SQL inline</strong></li>
+    </ol>
+
+    <div class="note">
+        <strong>Notas Importantes:</strong>
+        <ul>
+            <li><strong>Usar <code>#</code> es más confiable</strong> que <code>--</code> en MySQL (no requiere espacio)</li>
+            <li>Todos los payloads deben probarse en: <code>http://localhost/injection/vulnerable/index.php</code></li>
+            <li>Verificar que los mismos payloads <strong>NO funcionen</strong> en: <code>http://localhost/injection/no_vulnerable/index.php</code></li>
+            <li><strong>Payloads con OR siempre funcionan</strong> independientemente de si el usuario existe</li>
+            <li><strong>Payloads solo con comentario</strong> (ej: <code>admin'#</code>) requieren que el usuario especificado exista en la base de datos</li>
+            <li>El sistema detecta automáticamente comentarios y ejecuta solo la parte del usuario cuando detecta <code>#</code> o <code>--</code></li>
+        </ul>
+    </div>
+
+    <hr>
+
+    <h2>Formato del Documento</h2>
+    <ul>
+        <li>Word (.docx)</li>
+        <li>Times New Roman, tamaño 12</li>
+        <li>Interlineado doble</li>
+        <li>5-8 páginas</li>
+        <li>Incluir imágenes, tablas, diagramas</li>
+    </ul>
+
+    <hr>
+
+    <h2>Checklist de Evidencias</h2>
+    <ul class="checklist">
+        <li>Captura del código vulnerable</li>
+        <li>Captura de la página informativa al acceder a <code>vulnerable/validar.php</code> directamente</li>
+        <li>Captura del código protegido</li>
+        <li>Capturas de cada prueba de explotación exitosa con detección automática</li>
+        <li>Captura de los mensajes SweetAlert2 mostrando tipo de vulnerabilidad detectada</li>
+        <li>Captura de pruebas fallidas en versión protegida</li>
+        <li>Diagrama de flujo del ataque</li>
+        <li>Tabla comparativa de medidas</li>
+        <li>Referencias bibliográficas en APA</li>
+    </ul>
+
+    <hr>
+
+    <h2>Funcionalidades Educativas del Sistema</h2>
+
+    <h3>Detección Automática de Vulnerabilidades</h3>
+    <p>El sistema <code>vulnerable/validar.php</code> (líneas 50-82) incluye detección automática que identifica:</p>
+    <ul>
+        <li><strong>Tipo de inyección SQL</strong> utilizada (5 tipos diferentes)</li>
+        <li><strong>Patrones detectados</strong> (OR, UNION, comentarios, comillas, condiciones siempre verdaderas)</li>
+        <li><strong>Payload exacto</strong> utilizado en el ataque</li>
+        <li><strong>Consulta SQL resultante</strong> para análisis educativo</li>
+        <li><strong>Mensaje informativo</strong> en SweetAlert2 con todos los detalles técnicos</li>
+    </ul>
+
+    <h3>Página Informativa</h3>
+    <p>Al acceder directamente a <code>http://localhost/injection/vulnerable/validar.php</code> (sin datos POST), se muestra:</p>
+    <ul>
+        <li>Tipo de vulnerabilidad presente (SQL Injection)</li>
+        <li>Ubicación del código vulnerable (línea 87)</li>
+        <li>Consulta SQL vulnerable (código completo)</li>
+        <li>Payloads de prueba recomendados con ejemplos</li>
+    </ul>
+
+    <h3>Página Principal</h3>
+    <p>El archivo <code>index.php</code> en la raíz proporciona:</p>
+    <ul>
+        <li>Acceso centralizado a ambas versiones</li>
+        <li>Enlace a la guía del informe</li>
+        <li>Información institucional (UNIMINUTO, Especialización en Desarrollo de Software)</li>
+    </ul>
+
+    <hr>
+
+    <h2>Información del Proyecto</h2>
+    <p><strong>Autores:</strong></p>
+    <ul>
+        <li>Mario David Poveda Cely</li>
+        <li>Jhon Hader Rodriguez Perdomo</li>
+    </ul>
+    <p><strong>Repositorio GitHub:</strong> <a href="https://github.com/jhonhader2/sql-injection.git">https://github.com/jhonhader2/sql-injection.git</a></p>
+    <p><strong>Instalación:</strong></p>
+    <ol>
+        <li>Clonar repositorio: <code>git clone https://github.com/jhonhader2/sql-injection.git</code></li>
+        <li>Ejecutar script SQL: <code>sql/crear_base_datos.sql</code> en phpMyAdmin</li>
+        <li>Acceder a: <code>http://localhost/injection/</code></li>
+    </ol>
+
+</body>
+</html>
